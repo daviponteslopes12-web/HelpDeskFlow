@@ -8,7 +8,7 @@ on:
 jobs:
   validar:
     name: Validar Backend
-    runs-on: ubunto-latest
+    runs-on: ubuntu-latest
 
     defaults:
       run:
