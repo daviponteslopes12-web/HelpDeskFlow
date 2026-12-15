@@ -1,0 +1,35 @@
+name: CI Backend
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validar:
+    name: Validar Backend
+    runs-on: ubunto-latest
+
+    defaults:
+      run:
+        working-directory: backend
+    
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar tipagem
+        run: npm run typecheck
+
+      - name: Compilar backend
+        run: npm run build
