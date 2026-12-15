@@ -1,0 +1,15 @@
+
+# Dependências
+node_modules/
+
+# Arquivos de compilação
+dist/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
