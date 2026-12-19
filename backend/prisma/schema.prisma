@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Perfis de acesso
+enum Perfil {
+  SOLICITANTE
+  TECNICO
+  ADMINISTRADOR
+}
+
+// Prioridade dos chamados
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+  CRITICA
+}
+
+// Situação dos chamados
+enum StatusChamado {
+  ABERTO
+  EM_ANDAMENTO
+  AGUARDANDO_SOLICITANTE
+  RESOLVIDO
+}
+
+// Tipos de alterações registradas no histórico
+enum TipoAlteracaoChamado {
+  STATUS
+  PRIORIDADE
+  TECNICO_RESPONSAVEL
+  CATEGORIA
+}
+
+// Usuários do sistema
+model Usuario {
+  id           Int      @id @default(autoincrement())
+  nome         String
+  email        String   @unique
+  senha        String
+  perfil       Perfil
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  chamadosSolicitados Chamado[]          @relation("SolicitanteChamados")
+  chamadosAtribuidos  Chamado[]          @relation("TecnicoChamados")
+  comentarios         Comentario[]
+  historicos          HistoricoChamado[]
+}
+
+// Categorias dos chamados
+model Categoria {
+  id           Int      @id @default(autoincrement())
+  nome         String   @unique
+  descricao    String?
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  chamados Chamado[]
+}
+
+// Chamados
+model Chamado {
+  id               Int           @id @default(autoincrement())
+  titulo           String
+  descricao        String        @db.Text
+  setorSolicitante String
+  prioridade       Prioridade    @default(MEDIA)
+  status           StatusChamado @default(ABERTO)
+  resolvidoEm      DateTime?
+  criadoEm         DateTime      @default(now())
+  atualizadoEm     DateTime      @updatedAt
+
+  solicitanteId        Int
+  tecnicoResponsavelId Int?
+  categoriaId          Int
+
+  solicitante        Usuario   @relation("SolicitanteChamados", fields: [solicitanteId], references: [id], onDelete: Restrict)
+  tecnicoResponsavel Usuario?  @relation("TecnicoChamados", fields: [tecnicoResponsavelId], references: [id], onDelete: SetNull)
+  categoria          Categoria @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+
+  comentarios Comentario[]
+  historicos  HistoricoChamado[]
+
+  @@index([solicitanteId])
+  @@index([tecnicoResponsavelId])
+  @@index([categoriaId])
+  @@index([status])
+  @@index([prioridade])
+}
+
+// Comentários e mensagens dos chamados
+model Comentario {
+  id       Int      @id @default(autoincrement())
+  conteudo String   @db.Text
+  criadoEm DateTime @default(now())
+
+  chamadoId Int
+  usuarioId Int
+
+  chamado Chamado @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@index([chamadoId])
+  @@index([usuarioId])
+}
+
+// Histórico de alterações dos chamados
+model HistoricoChamado {
+  id            Int                  @id @default(autoincrement())
+  tipo          TipoAlteracaoChamado
+  valorAnterior String?
+  valorNovo     String?
+  descricao     String?
+  criadoEm      DateTime             @default(now())
+
+  chamadoId Int
+  usuarioId Int
+
+  chamado Chamado @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@index([chamadoId])
+  @@index([usuarioId])
+}
