@@ -28,6 +28,9 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Gerar Prisma Client
+        run: npm run db:generate
+
       - name: Verificar tipagem
         run: npm run typecheck
 
