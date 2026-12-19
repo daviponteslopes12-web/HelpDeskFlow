@@ -13,3 +13,9 @@ dist/
 # Logs
 *.log
 npm-debug.log*
+
+# Arquivos auxiliares de ferramentas de IA
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
